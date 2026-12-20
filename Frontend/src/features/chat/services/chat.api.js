@@ -26,3 +26,15 @@ export async function getMessages(conversationId) {
     throw error;
   }
 }
+
+export async function updateConversationTitle(conversationId, title) {
+  try {
+    const res = await api.put("/api/chat/update-conversation-title", {
+      conversationId: conversationId,
+      title: title,
+    });
+    return res.data;
+  } catch (error) {
+    throw error;
+  }
+}

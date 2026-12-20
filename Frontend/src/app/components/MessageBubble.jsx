@@ -1,7 +1,7 @@
 import React from "react";
 import AiMessageFormate from "./AiMessageFormate";
 
-const MessageBubble = ({ role, content }) => {
+const MessageBubble = ({ role, content, images }) => {
   const isUser = role === "user";
 
   return (
@@ -15,7 +15,7 @@ const MessageBubble = ({ role, content }) => {
             : "bg-white/[0.04] border-white-[0.07] text-slate-200 rounded-2xl rounded-tl-sm "
         }`}
       >
-        <AiMessageFormate content={content}/>
+        <AiMessageFormate content={content} images={images} />
       </div>
     </div>
   );

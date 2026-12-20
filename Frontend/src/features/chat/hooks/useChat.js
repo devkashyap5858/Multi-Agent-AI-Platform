@@ -3,6 +3,7 @@ import {
   createConversation,
   getConversation,
   getMessages,
+  updateConversationTitle,
 } from "../services/chat.api.js";
 import {
   addConversation,
@@ -47,5 +48,19 @@ export function useChat() {
     }
   }
 
-  return { handleCreateConversation, handleGetConversation, handleGetMessages };
+  async function handleUpdateConversationTitle({ conversationId, title }) {
+    try {
+      const data = await updateConversationTitle(conversationId, title);
+      return data;
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  return {
+    handleCreateConversation,
+    handleGetConversation,
+    handleGetMessages,
+    handleUpdateConversationTitle,
+  };
 }

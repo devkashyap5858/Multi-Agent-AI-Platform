@@ -6,13 +6,14 @@ import { pdfAgent } from "../agents/pdf.agent.js";
 import { pptAgent } from "../agents/ppt.agent.js";
 import { searchAgent } from "../agents/search.agent.js";
 import { imageGenAgent } from "../agents/imageGen.agent.js";
+import { codingAgent } from "../agents/coding.agent.js";
 
 const workFlow = new StateGraph(agentState);
 
 // ALL NODES
 workFlow.addNode("router", router);
 workFlow.addNode("chat", chatAgent);
-workFlow.addNode("coding", chatAgent);
+workFlow.addNode("coding", codingAgent);
 workFlow.addNode("pdf", pdfAgent);
 workFlow.addNode("ppt", pptAgent);
 workFlow.addNode("search", searchAgent);

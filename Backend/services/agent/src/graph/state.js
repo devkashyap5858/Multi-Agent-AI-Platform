@@ -10,4 +10,8 @@ export const agentState = Annotation.Root({
   agent: Annotation(),
   // FOR CONVERSATION ID
   conversationID: Annotation(),
+  // FOR SEARCH RESULT
+  searchResult: Annotation(),
+  // FOR IMAGE
+  images: Annotation(),
 });

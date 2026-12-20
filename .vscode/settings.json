@@ -1,11 +1,13 @@
 {
   "cSpell.words": [
     "Chatinput",
+    "conv",
     "genai",
     "getme",
     "Groq",
     "Hinglish",
     "langchain",
-    "langgraph"
+    "langgraph",
+    "Tavily"
   ]
 }

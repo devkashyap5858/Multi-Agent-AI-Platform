@@ -13,6 +13,7 @@ import { useChat } from "../../features/chat/hooks/useChat";
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectConversation } from "../redux/conversation.slice.js";
 import { useAuth } from "../../features/auth/hooks/useAuth.js";
+import { setMessages } from "../redux/messages.slice.js";
 
 const Sidebar = () => {
   const dispatch = useDispatch();
@@ -34,6 +35,12 @@ const Sidebar = () => {
     handleGetConversation();
   }, []);
 
+  async function createNewChat() {
+    dispatch(setSelectConversation(null));
+    await handleCreateConversation();
+    dispatch(setMessages([]));
+  }
+
   if (sideBarClose) {
     return (
       <div className="hidden lg:flex flex-col items-center w-[56px] h-screen bg-[#0d0f14] border-r border-white/[0.06] py-4 gap-3 shrink-0 transition-colors duration-150">
@@ -46,7 +53,9 @@ const Sidebar = () => {
 
         <button
           className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors"
-          onClick={handleCreateConversation}
+          onClick={() => {
+            createNewChat();
+          }}
         >
           <Plus size={16} />
         </button>
@@ -127,7 +136,7 @@ const Sidebar = () => {
           <button
             className="hidden lg:flex items-center justify-center w-7 h-7 rounded-b-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
             onClick={() => {
-              handleCreateConversation();
+              createNewChat();
             }}
           >
             <PenSquare size={14} />
@@ -137,7 +146,7 @@ const Sidebar = () => {
           <button
             className="w-full flex items-center justify-center gap-2 text-sm font-medium text-white bg-linear-to-b from-indigo-500 to-violet-700 hover:opacity-90 rounded-xl py-[10px] border-none cursor-pointer transition-opacity duration-150"
             onClick={() => {
-              handleCreateConversation();
+              createNewChat();
             }}
           >
             <Plus size={15} />
@@ -158,7 +167,7 @@ const Sidebar = () => {
           {conversations.map((conv, i) => {
             let isActive = false;
 
-            if (selectedConversation?._id === conv._id) {
+            if (selectedConversation?._id === conv?._id) {
               isActive = true;
             }
 
@@ -186,7 +195,7 @@ const Sidebar = () => {
                 <span
                   className={` text-[13px] font-medium truncate ${isActive ? "text-slate-100" : "text-slate-300"}`}
                 >
-                  {conv.title || "New Chat"}
+                  {conv?.title || "New Chat"}
                 </span>
               </div>
             );

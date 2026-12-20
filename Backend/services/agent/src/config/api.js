@@ -7,12 +7,13 @@ const api = axios.create({
   withCredentials: true,
 });
 
-export async function saveMessage(conversationID, role, content) {
+export async function saveMessage(conversationID, role, content, images) {
   try {
     const res = await api.post("/save-message", {
       conversationID,
       role,
       content,
+      images,
     });
     return res.data;
   } catch (error) {
@@ -23,7 +24,7 @@ export async function saveMessage(conversationID, role, content) {
 export async function getMessages(conversationId) {
   try {
     const res = await api.get(`/get-messages/${conversationId}`);
-    return res.data
+    return res.data;
   } catch (error) {
     throw error;
   }

@@ -1,9 +1,11 @@
 import React, { useEffect } from "react";
 import { MessagesSquare } from "lucide-react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useChat } from "../../features/chat/hooks/useChat.js";
+import { setMessages } from "../redux/messages.slice.js";
 
 const ChatNavBar = () => {
+  const dispatch = useDispatch();
   const { selectedConversation } = useSelector((state) => state.conversation);
   const { messages } = useSelector((state) => state.messages);
 
@@ -11,9 +13,13 @@ const ChatNavBar = () => {
 
   useEffect(() => {
     if (selectedConversation) {
-      handleGetMessages(selectedConversation?._id);
+      if (selectedConversation.title == "New Chat") {
+        dispatch(setMessages([]));
+        return;
+      }
+      handleGetMessages(selectedConversation._id);
     }
-  }, [selectedConversation]);
+  }, [selectedConversation?._id]);
 
   return (
     <>

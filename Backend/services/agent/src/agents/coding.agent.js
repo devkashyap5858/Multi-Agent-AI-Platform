@@ -1,1 +1,3 @@
-export async function codingAgent(params) {}
+export async function codingAgent(params) {
+  console.log(hello);
+}

@@ -43,12 +43,13 @@ export async function getConversation(req, res) {
 
 export async function saveMessage(req, res) {
   try {
-    const { conversationID, role, content } = req.body;
+    const { conversationID, role, content, images } = req.body;
 
     const message = await messageModel.create({
       conversationID,
       role,
       content,
+      images,
     });
 
     return res
@@ -72,5 +73,27 @@ export async function getMessages(req, res) {
       .json({ message: "Messages Fetched  Successfully", allMessages });
   } catch (error) {
     return res.status(500).json({ message: "Get Messages Error", error });
+  }
+}
+
+export async function updateConversationTitle(req, res) {
+  try {
+
+    console.log("body:", req.body);
+    const { conversationId, title } = req.body;
+
+    const updateConversation = await conversationModel.findByIdAndUpdate(
+      conversationId,
+      { title },
+    );
+
+    res.status(200).json({
+      message: "Title Update Successfully",
+      title: updateConversation.title,
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "Update Conversation Error", error });
   }
 }

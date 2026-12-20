@@ -11,6 +11,7 @@ const messageSchema = new mongoose.Schema(
       enum: ["user", "agent"],
     },
     content: String,
+    images: [String],
   },
   { timeseries: true },
 );
