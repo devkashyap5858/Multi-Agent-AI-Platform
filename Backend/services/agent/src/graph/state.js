@@ -14,4 +14,6 @@ export const agentState = Annotation.Root({
   searchResult: Annotation(),
   // FOR IMAGE
   images: Annotation(),
+  // FOR ARTIFACTS
+  artiFacts: Annotation()
 });
