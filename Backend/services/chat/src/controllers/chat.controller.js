@@ -43,13 +43,14 @@ export async function getConversation(req, res) {
 
 export async function saveMessage(req, res) {
   try {
-    const { conversationID, role, content, images } = req.body;
+    const { conversationID, role, content, images, artifacts } = req.body;
 
     const message = await messageModel.create({
       conversationID,
       role,
       content,
       images,
+      artifacts,
     });
 
     return res
@@ -78,7 +79,6 @@ export async function getMessages(req, res) {
 
 export async function updateConversationTitle(req, res) {
   try {
-
     console.log("body:", req.body);
     const { conversationId, title } = req.body;
 

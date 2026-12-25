@@ -172,6 +172,7 @@ export async function codingAgent(state) {
             id: Date.now(),
             type: "Project",
             files: codeFiles || [],
+            title:state.prompt
           },
         ],
       };

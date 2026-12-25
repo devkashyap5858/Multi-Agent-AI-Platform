@@ -1,7 +1,8 @@
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+// AsyncLight loads each language only when needed, so the bundle stays small
+import { PrismAsyncLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 
 /* ---------- helpers ---------- */
@@ -17,7 +18,7 @@ const CODE_STYLE = {
   overflowX: "auto",
 };
 
-// Pull plain text out of arbitrary React children (code blocks can be nested nodes)
+// Pull plain text out of nested React children
 const getText = (node) => {
   if (node == null || typeof node === "boolean") return "";
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -31,19 +32,19 @@ const copyToClipboard = async (text) => {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    // Fallback for insecure contexts / older browsers
+    // Fallback for insecure contexts and older browsers
+    const el = document.createElement("textarea");
+    el.value = text;
+    el.style.position = "fixed";
+    el.style.opacity = "0";
+    document.body.appendChild(el);
+    el.select();
     try {
-      const el = document.createElement("textarea");
-      el.value = text;
-      el.style.position = "fixed";
-      el.style.opacity = "0";
-      document.body.appendChild(el);
-      el.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(el);
-      return ok;
+      return document.execCommand("copy");
     } catch {
       return false;
+    } finally {
+      el.remove();
     }
   }
 };
@@ -65,45 +66,33 @@ const CodeBlock = memo(function CodeBlock({ code, language }) {
 
   const label =
     status === "copied" ? "Copied!" : status === "failed" ? "Copy failed" : "Copy code";
+  const color =
+    status === "copied" ? "text-emerald-400" : status === "failed" ? "text-red-400" : "text-slate-300";
 
   return (
     <div className="my-5 overflow-hidden rounded-xl border border-slate-700 bg-[#0d1117]">
       <div className="flex items-center justify-between border-b border-slate-700 bg-slate-800/70 px-4 py-2">
         <span className="text-xs font-medium text-slate-400">{language}</span>
-
         <button
           type="button"
           onClick={handleCopy}
           aria-live="polite"
-          className={`rounded-md px-3 py-1 text-xs transition hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
-            status === "copied"
-              ? "text-emerald-400"
-              : status === "failed"
-              ? "text-red-400"
-              : "text-slate-300"
-          }`}
+          className={`rounded-md border-none bg-transparent cursor-pointer px-3 py-1 text-xs transition hover:bg-slate-700 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${color}`}
         >
           {label}
         </button>
       </div>
 
-      <SyntaxHighlighter
-        language={language}
-        style={oneDark}
-        PreTag="div"
-        customStyle={CODE_STYLE}
-        wrapLongLines={false}
-      >
+      <SyntaxHighlighter language={language} style={oneDark} PreTag="div" customStyle={CODE_STYLE}>
         {code}
       </SyntaxHighlighter>
     </div>
   );
 });
 
-/* ---------- markdown component map (module-level = stable reference) ---------- */
+/* ---------- markdown component map (module level = stable reference) ---------- */
 
 const markdownComponents = {
-  // Headings
   h1: ({ children }) => (
     <h1 className="mb-5 mt-3 border-b border-slate-700/60 pb-3 text-2xl font-bold tracking-tight text-white">
       {children}
@@ -115,22 +104,15 @@ const markdownComponents = {
   h3: ({ children }) => (
     <h3 className="mb-2 mt-6 text-lg font-semibold text-indigo-200">{children}</h3>
   ),
-  h4: ({ children }) => (
-    <h4 className="mb-2 mt-4 font-semibold text-white">{children}</h4>
-  ),
+  h4: ({ children }) => <h4 className="mb-2 mt-4 font-semibold text-white">{children}</h4>,
 
-  // Text
-  p: ({ children }) => (
-    <p className="mb-4 leading-7 text-slate-300 last:mb-0">{children}</p>
-  ),
-  strong: ({ children }) => (
-    <strong className="font-semibold text-white">{children}</strong>
-  ),
+  p: ({ children }) => <p className="mb-4 leading-7 text-slate-300">{children}</p>,
+  strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
   em: ({ children }) => <em className="text-indigo-200">{children}</em>,
   del: ({ children }) => <del className="text-slate-500">{children}</del>,
   hr: () => <hr className="my-6 border-slate-700/60" />,
 
-  // Links: open externally and safely
+  // Links open in a new tab, safely
   a: ({ href, children }) => (
     <a
       href={href}
@@ -142,20 +124,24 @@ const markdownComponents = {
     </a>
   ),
 
-  // Lists
+  // Nested lists get smaller spacing
   ul: ({ children, className }) => (
     <ul
-      className={
+      className={`mb-4 space-y-2 [li_&]:mt-2 [li_&]:mb-0 ${
         className?.includes("contains-task-list")
-          ? "mb-4 space-y-2"
-          : "mb-4 ml-6 list-disc space-y-2 marker:text-indigo-400"
-      }
+          ? "list-none pl-0"
+          : "ml-6 list-disc marker:text-indigo-400"
+      }`}
     >
       {children}
     </ul>
   ),
-  ol: ({ children }) => (
-    <ol className="mb-4 ml-6 list-decimal space-y-2 marker:font-semibold marker:text-indigo-400">
+  // "start" keeps numbering correct when a list begins at 3, 4, etc.
+  ol: ({ children, start }) => (
+    <ol
+      start={start}
+      className="mb-4 ml-6 list-decimal space-y-2 [li_&]:mt-2 [li_&]:mb-0 marker:font-semibold marker:text-indigo-400"
+    >
       {children}
     </ol>
   ),
@@ -171,30 +157,30 @@ const markdownComponents = {
       />
     ) : null,
 
-  // Quote
   blockquote: ({ children }) => (
     <blockquote className="my-4 border-l-4 border-indigo-500/60 bg-slate-800/30 py-1 pl-4 text-slate-400">
       {children}
     </blockquote>
   ),
 
-  // Tables (scroll horizontally instead of breaking the layout)
+  // "style" carries the column alignment from markdown (:---:)
   table: ({ children }) => (
     <div className="my-5 overflow-x-auto rounded-xl border border-slate-700">
       <table className="w-full border-collapse text-left text-sm">{children}</table>
     </div>
   ),
   thead: ({ children }) => <thead className="bg-slate-800/70">{children}</thead>,
-  th: ({ children }) => (
-    <th className="border-b border-slate-700 px-4 py-2 font-semibold text-white">
+  th: ({ children, style }) => (
+    <th style={style} className="border-b border-slate-700 px-4 py-2 font-semibold text-white">
       {children}
     </th>
   ),
-  td: ({ children }) => (
-    <td className="border-t border-slate-700/60 px-4 py-2 text-slate-300">{children}</td>
+  td: ({ children, style }) => (
+    <td style={style} className="border-t border-slate-700/60 px-4 py-2 text-slate-300">
+      {children}
+    </td>
   ),
 
-  // Images inside markdown
   img: ({ src, alt }) => (
     <img
       src={src}
@@ -204,14 +190,13 @@ const markdownComponents = {
     />
   ),
 
-  // Inline code only. Block code is handled by `pre` below.
+  // Inline code only. Code blocks are handled by `pre`.
   code: ({ children }) => (
     <code className="rounded-md border border-indigo-500/20 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[13px] text-indigo-300">
       {children}
     </code>
   ),
 
-  // Fenced code blocks (works with or without a language tag)
   pre: ({ children }) => {
     const child = React.Children.toArray(children)[0];
 
@@ -228,27 +213,38 @@ const markdownComponents = {
 
 /* ---------- main component ---------- */
 
-const AiMessageFormat = ({ content = "", images = [] }) => {
+const AiMessageFormat = ({ content = "", images = [], isUser = false }) => {
   return (
-    <div className="w-full min-w-0 max-w-none break-words text-[15px] leading-7 text-slate-300">
-      <ReactMarkdown remarkPlugins={REMARK_PLUGINS} components={markdownComponents}>
-        {content}
-      </ReactMarkdown>
+    <div className="w-full min-w-0 max-w-none break-words text-[15px] leading-7">
+      {isUser ? (
+        // User text is shown exactly as typed, including line breaks
+        <div className="whitespace-pre-wrap text-white">{content}</div>
+      ) : (
+        // No extra space above the first block or below the last one
+        <div className="text-slate-300 [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+          <ReactMarkdown remarkPlugins={REMARK_PLUGINS} components={markdownComponents}>
+            {content}
+          </ReactMarkdown>
+        </div>
+      )}
 
-      {images.length > 0 && (
+      {images?.length > 0 && (
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {images.map((img, i) => {
             const src = typeof img === "string" ? img : img?.url;
             const alt = typeof img === "string" ? "" : img?.alt || "";
             if (!src) return null;
+
             return (
-              <img
-                key={`${src}-${i}`}
-                src={src}
-                alt={alt}
-                loading="lazy"
-                className="w-full rounded-xl border border-slate-700 object-cover"
-              />
+              // Click an image to open it full size
+              <a key={`${src}-${i}`} href={src} target="_blank" rel="noopener noreferrer">
+                <img
+                  src={src}
+                  alt={alt || "Attached image"}
+                  loading="lazy"
+                  className="w-full rounded-xl border border-slate-700 object-cover transition hover:opacity-90"
+                />
+              </a>
             );
           })}
         </div>

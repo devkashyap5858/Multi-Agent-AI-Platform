@@ -7,13 +7,20 @@ const api = axios.create({
   withCredentials: true,
 });
 
-export async function saveMessage(conversationID, role, content, images) {
+export async function saveMessage(
+  conversationID,
+  role,
+  content,
+  images,
+  artifacts,
+) {
   try {
     const res = await api.post("/save-message", {
       conversationID,
       role,
       content,
       images,
+      artifacts
     });
     return res.data;
   } catch (error) {

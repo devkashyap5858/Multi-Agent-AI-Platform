@@ -1,6 +1,9 @@
 import { useDispatch } from "react-redux";
 import { sendMessage } from "../services/agent.api";
-import { addMessages } from "../../../app/redux/messages.slice.js";
+import {
+  addArtifacts,
+  addMessages,
+} from "../../../app/redux/messages.slice.js";
 import { useChat } from "../../chat/hooks/useChat.js";
 import { setConversationTitle } from "../../../app/redux/conversation.slice.js";
 
@@ -55,6 +58,11 @@ export function useAgent() {
           conversationID: conversation?._id,
         }),
       );
+
+      dispatch(addArtifacts(data.artifacts || []));
+
+      console.log(data);
+
       return data;
     } catch (error) {
       throw error;

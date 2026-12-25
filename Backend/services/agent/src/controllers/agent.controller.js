@@ -20,6 +20,7 @@ export async function agent(req, res) {
       "agent",
       result.aiResponse,
       result.images,
+      result.artiFacts,
     );
 
     // SAVE USER MESSAGE IN REDIS
@@ -31,12 +32,14 @@ export async function agent(req, res) {
       "agent",
       result.aiResponse,
       result.images,
+      result.artiFacts,
     );
 
     return res.status(200).json({
       message: "Agent Response",
       aiResponse: result.aiResponse,
       images: result.images || [],
+      artifacts: result.artiFacts || [],
     });
   } catch (error) {
     console.log(error);

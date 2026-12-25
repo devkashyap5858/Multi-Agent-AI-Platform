@@ -10,7 +10,10 @@ import {
   setConversation,
   setSelectConversation,
 } from "../../../app/redux/conversation.slice.js";
-import { setMessages } from "../../../app/redux/messages.slice.js";
+import {
+  addArtifacts,
+  setMessages,
+} from "../../../app/redux/messages.slice.js";
 
 export function useChat() {
   const dispatch = useDispatch();
@@ -41,6 +44,10 @@ export function useChat() {
     try {
       const data = await getMessages(conversationId);
       dispatch(setMessages(data.allMessages));
+      const latestArtifactMessage = [...data.allMessages]
+        .reverse()
+        .find((msg) => msg.artifacts && msg.artifacts.length > 0);
+      dispatch(addArtifacts(latestArtifactMessage.artifacts || []));
       console.log(data);
       return data;
     } catch (error) {

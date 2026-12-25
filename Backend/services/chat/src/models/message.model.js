@@ -12,6 +12,11 @@ const messageSchema = new mongoose.Schema(
     },
     content: String,
     images: [String],
+    artifacts: [
+      {
+        type: mongoose.Schema.Types.Mixed,
+      },
+    ],
   },
   { timeseries: true },
 );
